@@ -39,3 +39,8 @@ next-env.d.ts
 /extracted/
 /extract-assets.mjs
 config.bat
+
+
+.env
+.env*
+.env.local
