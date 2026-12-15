@@ -11,52 +11,43 @@ export type LeadPayload = {
   source: LeadSource;
   /** Set only when the form shows the SMS consent checkbox. */
   smsConsent?: boolean;
+  /** Cloudflare Turnstile token from the widget. */
+  turnstileToken?: string;
 };
 
-type FormSubmitSuccess = { success?: boolean; message?: string };
+type ApiResult = { ok?: boolean; error?: string; success?: boolean; message?: string };
 
 /**
- * Delivers lead to {@link PRISMATECH_LEAD_EMAIL} via FormSubmit (no API key).
- * First submission from a new domain may require activating the inbox (FormSubmit sends a one-time link).
+ * Delivers lead via `/api/agency-lead` (Turnstile verified server-side, then FormSubmit).
  */
-export async function submitPrismatechLead(payload: LeadPayload): Promise<{ ok: true } | { ok: false; error: string }> {
-  const endpoint = `https://formsubmit.co/ajax/${encodeURIComponent(PRISMATECH_LEAD_EMAIL)}`;
-  const body = {
-    name: payload.name.trim(),
-    email: payload.email.trim(),
-    phone: payload.phone.trim(),
-    message: payload.message.trim(),
-    ...(typeof payload.smsConsent === "boolean"
-      ? { sms_consent: payload.smsConsent ? "Yes" : "No" }
-      : {}),
-    _subject: `Prismatech lead — ${payload.source.replace(/_/g, " ")}`,
-    _template: "table",
-  };
-
+export async function submitPrismatechLead(
+  payload: LeadPayload,
+): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch("/api/agency-lead", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        name: payload.name.trim(),
+        email: payload.email.trim(),
+        phone: payload.phone.trim(),
+        message: payload.message.trim(),
+        source: payload.source,
+        ...(typeof payload.smsConsent === "boolean" ? { smsConsent: payload.smsConsent } : {}),
+        turnstileToken: payload.turnstileToken?.trim() || "",
+      }),
     });
 
-    const raw = await res.text();
-    let data: FormSubmitSuccess = {};
-    try {
-      data = JSON.parse(raw) as FormSubmitSuccess;
-    } catch {
-      /* FormSubmit sometimes returns non-JSON on error */
-    }
+    const data = (await res.json().catch(() => ({}))) as ApiResult;
 
-    if (!res.ok) {
-      return { ok: false, error: data.message || raw.slice(0, 180) || `Request failed (${res.status})` };
-    }
-
-    if (data.success === false) {
-      return { ok: false, error: data.message || "Submission was not accepted." };
+    if (!res.ok || data.ok === false) {
+      return {
+        ok: false,
+        error: data.error || data.message || `Request failed (${res.status})`,
+      };
     }
 
     return { ok: true };
