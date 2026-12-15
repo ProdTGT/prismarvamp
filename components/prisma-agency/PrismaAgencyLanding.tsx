@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/common/TurnstileWidget";
 import { AGENCY_IMG } from "./prismaAgencyAssets";
 import { submitPrismatechLead } from "./submitPrismatechLead";
 
@@ -149,11 +150,13 @@ export default function PrismaAgencyLanding() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "loading" | "ok" | "err">("idle");
   const [newsletterErr, setNewsletterErr] = useState("");
+  const [newsletterTurnstileToken, setNewsletterTurnstileToken] = useState("");
 
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [leadSubmitted, setLeadSubmitted] = useState(false);
   const [leadForm, setLeadForm] = useState({ name: "", email: "", phone: "", message: "", smsConsent: false });
+  const [leadTurnstileToken, setLeadTurnstileToken] = useState("");
   const [leadSubmitting, setLeadSubmitting] = useState(false);
   const [leadSubmitError, setLeadSubmitError] = useState<string | null>(null);
 
@@ -220,6 +223,7 @@ export default function PrismaAgencyLanding() {
     setLeadModalOpen(false);
     setLeadSubmitted(false);
     setLeadSubmitError(null);
+    setLeadTurnstileToken("");
     setLeadForm({ name: "", email: "", phone: "", message: "", smsConsent: false });
   }, []);
 
@@ -229,6 +233,7 @@ export default function PrismaAgencyLanding() {
     setMobileNavOpen(false);
     setLeadSubmitted(false);
     setLeadSubmitError(null);
+    setLeadTurnstileToken("");
     setLeadForm({ name: "", email: "", phone: "", message: "", smsConsent: false });
     setLeadModalOpen(true);
   }, []);
@@ -301,6 +306,10 @@ export default function PrismaAgencyLanding() {
   async function onLeadPopupSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLeadSubmitError(null);
+    if (TURNSTILE_SITE_KEY && !leadTurnstileToken.trim()) {
+      setLeadSubmitError("Please complete the captcha and try again.");
+      return;
+    }
     setLeadSubmitting(true);
     const result = await submitPrismatechLead({
       name: leadForm.name,
@@ -309,10 +318,12 @@ export default function PrismaAgencyLanding() {
       source: "popup",
       message: leadForm.message.trim() || "Free consultation request (agency landing popup).",
       smsConsent: leadForm.smsConsent,
+      turnstileToken: leadTurnstileToken,
     });
     setLeadSubmitting(false);
     if (result.ok === false) {
       setLeadSubmitError(result.error);
+      setLeadTurnstileToken("");
       return;
     }
     setLeadSubmitted(true);
@@ -321,6 +332,11 @@ export default function PrismaAgencyLanding() {
   async function onNewsletterSubmit(e: FormEvent) {
     e.preventDefault();
     setNewsletterErr("");
+    if (TURNSTILE_SITE_KEY && !newsletterTurnstileToken.trim()) {
+      setNewsletterStatus("err");
+      setNewsletterErr("Please complete the captcha and try again.");
+      return;
+    }
     setNewsletterStatus("loading");
     const result = await submitPrismatechLead({
       name: "Newsletter",
@@ -328,14 +344,17 @@ export default function PrismaAgencyLanding() {
       phone: "—",
       message: "Newsletter subscription (Figma agency landing).",
       source: "newsletter",
+      turnstileToken: newsletterTurnstileToken,
     });
     if (result.ok === false) {
       setNewsletterStatus("err");
       setNewsletterErr(result.error);
+      setNewsletterTurnstileToken("");
       return;
     }
     setNewsletterStatus("ok");
     setNewsletterEmail("");
+    setNewsletterTurnstileToken("");
   }
 
   return (
@@ -1407,6 +1426,13 @@ export default function PrismaAgencyLanding() {
                     </span>
                   </button>
                 </form>
+                <div className="mx-auto mt-4 flex max-w-[640px] justify-center">
+                  <TurnstileWidget
+                    key={`newsletter-turnstile-${newsletterStatus === "ok" ? "done" : "form"}`}
+                    onToken={(token) => setNewsletterTurnstileToken(token || "")}
+                    className="scale-[0.92] origin-center"
+                  />
+                </div>
                 <p className="mx-auto mt-4 max-w-[640px] text-center text-[12px] leading-relaxed text-[#8a8a8a] sm:text-[13px]">
                   By clicking Get Started, you agree to receive emails from PrismaTech Inc. about merchant services,
                   pricing programs and offers. You can unsubscribe at any time. See our{" "}
@@ -1800,6 +1826,12 @@ export default function PrismaAgencyLanding() {
                               .
                             </p>
                           </div>
+
+                          <TurnstileWidget
+                            key={`lead-turnstile-${leadModalOpen ? "open" : "closed"}`}
+                            onToken={(token) => setLeadTurnstileToken(token || "")}
+                            className="origin-left scale-[0.92]"
+                          />
 
                           {leadSubmitError ? (
                             <p className="rounded-xl border border-red-500/35 bg-red-950/35 px-3 py-2.5 text-[13px] text-red-200">

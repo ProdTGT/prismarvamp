@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertTurnstile, clientIpFromRequest } from "@/lib/leads/turnstile";
 
 const RECIPIENT = "info@prismatechinc.com";
 const REQUESTS = new Set(["POS quote", "Statement review", "15-minute call"]);
@@ -25,6 +26,7 @@ async function readLead(request: Request) {
     interestedIn: form.get("interestedIn") || form.get("device") || form.get("timing"),
     message: form.get("message") || form.get("context"),
     email: form.get("email"),
+    turnstileToken: form.get("turnstileToken") || form.get("cf-turnstile-response"),
   };
 }
 
@@ -38,6 +40,34 @@ export async function POST(request: Request) {
   }
   if (!body) {
     return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+  }
+
+  const turnstileToken =
+    typeof body.turnstileToken === "string"
+      ? body.turnstileToken
+      : typeof body["cf-turnstile-response"] === "string"
+        ? body["cf-turnstile-response"]
+        : "";
+  // Seasonal pages send a token when the widget is present; verify when provided.
+  // Homepage agency leads always go through /api/agency-lead (Turnstile required).
+  if (turnstileToken.trim() || process.env.TURNSTILE_REQUIRE_ON_LEAD === "true") {
+    const turnstile = await assertTurnstile(turnstileToken, clientIpFromRequest(request));
+    if (!turnstile.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: turnstile.error,
+          ...(process.env.NODE_ENV !== "production"
+            ? {
+                ...(turnstile.codes ? { codes: turnstile.codes } : {}),
+                ...(turnstile.got ? { got: turnstile.got } : {}),
+                ...(turnstile.expected ? { expected: turnstile.expected } : {}),
+              }
+            : {}),
+        },
+        { status: turnstile.status },
+      );
+    }
   }
 
   const name = text(body.name, 100);
