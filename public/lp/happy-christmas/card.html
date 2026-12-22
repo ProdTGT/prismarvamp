@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3026">
+<title>A Christmas card from Prisma Tech</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b3026;color:#f6e3b3;font-family:Georgia,'Times New Roman',serif;overflow:hidden}.pt-logo{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:30;display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#f6e3b3;padding:6px 12px;border-radius:999px;background:#031c1966;backdrop-filter:blur(8px)}.pt-logo img{display:block;height:36px;width:auto}.pt-logo span{font:italic 14px/1.1 Georgia,serif}.pt-logo small{display:block;font:normal 8px/1.2 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;opacity:.72;margin-top:2px}@media(max-aspect-ratio:1/1){.pt-logo span{display:none}}
+main{height:100vh;height:100dvh;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 48% 35%,#407568 0%,#174237 46%,#072b24 78%,#031c19 100%);--size:min(89vw,116vh,1240px);--size:min(89vw,116dvh,1240px);--small:.73;--paper:.69}
+#table,#snow,.texture{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.texture{mix-blend-mode:overlay;opacity:.14}
+button{cursor:pointer;background:none;color:inherit;border:0;padding:0;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid currentColor;outline-offset:6px}
+.scene,.controls{position:absolute;left:50%;translate:-50% -50%;text-align:center}
+.scene{top:46%;width:var(--size);aspect-ratio:2048/1281;pointer-events:none;rotate:-4deg}
+main[data-state=closed] .scene{top:50%}
+main:not([data-state=closed]) .scene{rotate:0deg;transition:top .78s ease,rotate .78s cubic-bezier(.3,0,.25,1)}
+.layer,.letter,.flap,.seal,.hit{position:absolute;inset:0;width:100%;height:100%}
+.layer,.hit{transform:scale(var(--small))}
+.back{background:linear-gradient(135deg,#b3a48c,#f3ebdb);border-radius:.35%;box-shadow:0 1px 1px #695f52,0 3px 2px #090d10ab,4px 11px 13px #050a1077,15px 32px 45px #0006}
+.front,.flap{overflow:visible}
+.lid{z-index:3;perspective:1500px}
+.flap{transform-origin:50% 0;filter:drop-shadow(0 1px 1px #57453388) drop-shadow(1px 5px 4px #59442e40)}
+.front{z-index:2}
+.letter{transform:scale(var(--paper));z-index:1;overflow:hidden;background:#002015;border-radius:2px;box-shadow:0 3px 6px #0003}
+.letter img{display:block;width:100%;height:100%}
+.seal{z-index:4;inset:55% auto auto 50%;translate:-50% -50%;width:17.5%;height:auto;filter:drop-shadow(1px 2px 1px #42241370) drop-shadow(3px 6px 3px #412f2560)}
+.hit{z-index:5;pointer-events:auto}
+.controls{top:calc(46% + var(--size)*.305 + 24px);white-space:nowrap;display:flex;align-items:center;gap:36px;justify-content:center}
+.controls button,dialog button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 0;font:italic 20px Georgia,serif;letter-spacing:.01em;position:relative;text-shadow:0 1px 5px #0007}
+.controls button:after,dialog button:after{content:'';position:absolute;bottom:7px;left:0;width:100%;height:1px;background:currentColor;opacity:.58;transform:scaleX(.59);transition:transform .3s;transform-origin:center}
+.controls button:hover:after,dialog button:hover:after{transform:scaleX(1)}
+.controls svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.5;fill:none}
+.controls [hidden],.hit[hidden]{display:none}
+main[data-state=opening] .controls{opacity:0;visibility:hidden}
+main[data-state=open] .controls{top:calc(46% + var(--size)*.315 + min(6dvh,58px));transition:opacity .5s}
+main[data-state=open] .layer,main[data-state=open] .seal{display:none}
+main[data-state=open] .letter{transform:none;box-shadow:0 0 0 1px #dfc2776b,0 2px 3px #0006,5px 13px 35px #0007}
+main[data-state=open] .hit{transform:none;cursor:zoom-in}
+dialog{background:#f6f0e2;color:#0b3026;border:none;width:min(90vw,560px);max-height:90dvh;padding:clamp(20px,5vw,50px);text-align:center;box-shadow:4px 20px 50px #0007;font:18px/1.48 Georgia,serif}
+dialog::backdrop{background:#021a11cc}
+dialog button{text-shadow:none;font-size:17px}
+h1{font:italic 1.85em Georgia,serif;margin:0 0 12px}
+strong{font-weight:normal;color:#775521;font-style:italic}
+@media(max-aspect-ratio:1/1){main{--small:.94;--paper:.89;--size:92vw}.controls{top:calc(46% + var(--size)*.35 + 42px);gap:28px}.controls button{font-size:18px}}
+@media(max-height:540px){main{--size:104dvh}.controls button{font-size:16px}.controls,main[data-state=open] .controls{top:90%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="pt-logo" href="/" aria-label="PrismaTech home"><img src="/lp/happy-christmas/logo.png" alt="" width="42" height="46" /><span>PrismaTech<small>Merchant Services</small></span></a>
+
+<main data-state="closed">
+<canvas id="table" aria-hidden="true"></canvas>
+<div class="texture"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="scene">
+<div class="layer back"></div>
+<div class="letter"><img src="/lp/happy-christmas/letter.webp" alt="Merry Christmas from Prisma Tech. Select Read message for the full greeting."></div>
+<svg class="layer front" viewBox="0 0 1000 630" aria-hidden="true">
+<defs>
+ <linearGradient id="side" x2=".85" y2=".4"><stop stop-color="#f4eedf"/><stop offset=".5" stop-color="#d6cbb6"/><stop offset="1" stop-color="#ede4d3"/></linearGradient>
+ <linearGradient id="bottom" x2=".3" y2="1"><stop stop-color="#e1d7c5"/><stop offset="1" stop-color="#f6f1e5"/></linearGradient>
+ <linearGradient id="top" x2=".55" y2="1"><stop stop-color="#fffaee"/><stop offset="1" stop-color="#ede5d5"/></linearGradient>
+ <pattern id="fiber" width="360" height="360" patternUnits="userSpaceOnUse"><image id="tile" width="360" height="360"/></pattern>
+ <path id="sideFold" d="M0 3L470 329Q500 348 530 329L1000 3V627Q1000 630 997 630H3Q0 630 0 627Z"/>
+ <path id="foot" d="M0 628L461 287Q500 262 539 287L1000 628Q1000 630 997 630H3Q0 630 0 628Z"/>
+ <path id="topFold" d="M0 3Q0 0 3 0H997Q1000 0 1000 3L532 360Q500 382 468 360Z"/>
+</defs>
+<use href="#sideFold" fill="url(#side)"/><use href="#sideFold" fill="url(#fiber)" opacity=".16"/>
+<use href="#foot" fill="url(#bottom)" style="filter:drop-shadow(0 -1px 1.5px #56473566)"/>
+<use href="#foot" fill="url(#fiber)" opacity=".14"/>
+<text x="500" y="552" text-anchor="middle" font-family="Georgia,serif" font-size="24" fill="#12402e" letter-spacing="5">PRISMATECH INC</text>
+</svg>
+<div class="layer lid">
+<svg class="flap" viewBox="0 0 1000 630" aria-hidden="true">
+<use href="#topFold" fill="url(#top)"/><use href="#topFold" fill="url(#fiber)" opacity=".125"/>
+<g class="ink"><!-- Hand-lettered dedication -->
+<g fill="none" stroke="#103e30" stroke-linejoin="round" stroke-linecap="round" transform="translate(320 93) rotate(-4 180 50) scale(1.055)">
+<path stroke-width="3" d="M8 22C-15 12 43 -5 116 6M12 65Q47 50 81 52M67 8Q27 61 10 110"/>
+<path stroke-width="5.5" d="M59 19Q37 48 17 94"/>
+<path stroke-width="3" d="M86 61C66 49 46 106 65 98C80 93 98 58 83 61C74 63 85 86 111 56C124 40 98 71 94 96Q119 49 129 59Q132 71 144 62"/>
+<path stroke-width="3.2" d="M191 56C182 68 169 102 183 95Q196 89 219 54C211 76 178 164 155 147C140 135 180 117 213 96L234 76M252 58C237 49 213 102 231 96C247 92 267 55 249 58C237 62 258 83 283 54C269 76 261 102 275 95Q289 88 310 54C287 103 299 105 339 74"/>
+<path stroke-width="4.8" d="M190 58Q180 76 179 85M213 69Q204 92 191 114M279 62L271 81M304 66L298 83"/>
+<path stroke-width="1.6" d="M52 125Q110 107 165 109"/>
+</g>
+<!-- December postmark on the flap -->
+<g transform="translate(775 85) rotate(13)" fill="none" stroke="#345943" opacity=".83">
+ <path id="ring" d="M-52 0A52 52 0 0 1 52 0"/>
+ <circle r="70" stroke-width="2.8"/><circle r="65"/><circle r="43" stroke-width="1.5"/>
+ <g font-family="Arial,sans-serif" stroke="none" fill="#345943" text-anchor="middle">
+ <text font-size="14" letter-spacing="1.7"><textPath href="#ring" startOffset="50%">CHRISTMAS</textPath></text>
+ <text y="7" font-size="17" font-weight="bold" letter-spacing="1">25 DEC</text>
+ <text y="28" font-size="14" letter-spacing="2">2026</text>
+ <text y="59" font-size="11" letter-spacing="3">POST</text>
+ </g>
+ <path stroke-width="1.7" d="M-34 -9H34M-11 -15L0 -30 11 -15ZM0 -14V-10M-59 0H-50M50 0H59"/>
+ <g stroke-width="2.6"><path id="wave" d="M-193 -28C-160 -48 -117 -9 -85 -28S-52 -32 -38 -28"/><use href="#wave" y="14"/><use href="#wave" y="28"/><use href="#wave" y="42"/><use href="#wave" y="56"/></g>
+</g>
+</g>
+</svg>
+
+<canvas class="seal" width="420" height="420" aria-hidden="true"></canvas>
+</div>
+<button class="hit" aria-label="Open your Christmas card" tabindex="-1"></button>
+</div>
+<div class="controls">
+
+<button hidden id="read">Read message</button>
+<button hidden id="again"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 3v7h7"/></svg>Replay</button>
+</div>
+<dialog aria-labelledby="greeting">
+<h1 id="greeting">Merry Christmas</h1>
+<strong>From Prisma Tech!</strong>
+<p>As we celebrate our first steps and the exciting journey ahead, we are grateful to everyone who has welcomed us, supported us, and placed their trust in us. Every connection matters, and every partnership is an opportunity to grow together.</p>
+<p>May this Christmas bring you and your loved ones endless joy, peace, and happiness. Here's to new beginnings, meaningful connections, and a bright year ahead!</p>
+<p>Warmest wishes,<br><strong>PRISMATECH INC</strong></p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
+</main>
+<script>
+const $=s=>document.querySelector(s), main=$('main'), hit=$('.hit'), read=$('#read'), replay=$('#again'), dialog=$('dialog');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+// A repeatable grain, including occasional flecks of recycled paper.
+let seed=321;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const tau=2*Math.PI;
+function surface(n){let c=document.createElement('canvas');c.width=c.height=n;return c.getContext('2d')}
+function paper(){
+ const c=surface(360),pixels=c.createImageData(360,360);
+ for(let i=0;i<pixels.data.length;i+=4){
+  const v=70*rand()+105*rand()+70*rand();
+  pixels.data.set([v,v,v,255],i);
+ }
+ c.putImageData(pixels,0,0);
+ for(let i=0;i<2900;i++){
+  c.beginPath();let x=rand()*360,y=rand()*360;
+  c.moveTo(x,y);c.lineTo(x+rand()*7-3.5,y+rand()*6-3);
+  c.lineWidth=.2+rand()*1.3;c.strokeStyle=rand()>.5?'#fff6':'#130b0466';c.stroke();
+ }
+ const tile=c.canvas.toDataURL('image/jpeg',.9);
+ $('#tile').setAttribute('href',tile);$('.texture').style.backgroundImage='url('+tile+')';
+}
+// The wax edge varies around the impression. Light falls from the top left.
+function wax(){
+ const c=$('.seal').getContext('2d'), n=c.canvas.width,stamp=surface(n);
+ stamp.translate(n/2,n/2);stamp.scale(n/200,n/200);
+ stamp.lineCap='round';stamp.lineJoin='round';stamp.lineWidth=4.6;
+ stamp.beginPath();
+ for(let i=0;i<6;i++){
+  stamp.moveTo(0,0);stamp.lineTo(0,-49);
+  for(let k of [-1,1]){
+   stamp.moveTo(k*11,-39);stamp.lineTo(0,-29);
+   stamp.moveTo(k*14,-27);stamp.lineTo(0,-15);
+   stamp.moveTo(0,-15);stamp.lineTo(8.66*k,-15);
+  }
+  stamp.rotate(tau/6);
+ }
+ stamp.stroke();stamp.beginPath();stamp.arc(0,0,57,0,tau);stamp.lineWidth=2.2;stamp.stroke();
+ const mask=surface(n);mask.filter='blur(2.1px)';mask.drawImage(stamp.canvas,0,0);
+ const pattern=mask.getImageData(0,0,n,n).data,img=c.createImageData(n,n),heights=new Float32Array(n*n);
+ for(let i=0;i<n*n;i++){
+  const x=(i%n)*2/n-1,y=Math.floor(i/n)*2/n-1,r=Math.hypot(x,y),a=Math.atan2(y,x);
+  const edge=.90+.036*Math.cos(a*4)+.016*Math.sin(7*a)+.018*Math.cos(10*a)+.009*Math.sin(17*a)+.006*Math.sin(28*a);
+  if(r>edge)continue;
+  const b=Math.max(0,(r-.654)/(edge-.654));
+  heights[i]=.052+.098*Math.sqrt(Math.max(0,4*b*(1-b)))+.022*pattern[i*4+3]/255+.0007*rand()+.003*Math.sin(x*17+y*2)*Math.cos(y*14);
+ }
+ for(let i=0;i<n*n;i++){
+  if(!heights[i])continue;
+  const u=(heights[i+1]-heights[i-1])*n/4,v=(heights[i+n]-heights[i-n])*n/4;
+  const len=Math.hypot(u,v,1),diff=Math.max(0,(.35*u+.61*v+.7)/len);
+  const shine=85*Math.pow(Math.max(0,(.19*u+.33*v+.924)/len),32);
+  const grain=rand()*7;
+  img.data.set([76+diff*109+shine+grain,6+diff*24+shine+grain,15+diff*22+shine+grain,255],4*i);
+ }
+ c.putImageData(img,0,0);
+}
+// Fir branches are drawn once per viewport, behind the stationery.
+function table(){
+ const c=$('#table'),w=main.clientWidth,h=main.clientHeight,d=Math.min(devicePixelRatio,2);
+ c.width=w*d;c.height=h*d;
+ const ctx=c.getContext('2d');ctx.scale(d,d);seed=220;
+ const span=Math.min(640,w*(h>w?.63:.41),h*.74);
+ const s=span/500;
+ function bough(ctx,x,y,X,Y,bend,weight){
+  const dx=X-x,dy=Y-y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+  const px=t=>x+t*dx+nx*bend*t*(1-t),py=t=>y+t*dy+ny*bend*t*(1-t);
+  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo((x+X)/2+nx*bend*.5,(y+Y)/2+ny*bend*.5,X,Y);
+  ctx.lineWidth=weight;ctx.strokeStyle='#3a3025';ctx.stroke();
+  for(let z=0;z<3;z++){
+   for(let j=0;j<L*.68;j++){
+    let t=j/(L*.68),p=px(t),q=py(t);
+    const direction=Math.atan2(dy+ny*bend*(1-2*t),dx+nx*bend*(1-2*t));
+    const sign=rand()>.5?1:-1, a=direction+sign*(.21+rand()*.85)*(1-t**6*.62)*(1-z*.19);
+    const len=(25+rand()*40)*(1-t*.27)*(1+weight*.032);
+    const vx=Math.cos(a)*len,vy=Math.sin(a)*len;
+    const curve=rand()*.19*sign-.03;
+    const light=rand()**2*51+z*7+Math.cos(a)*7;
+    ctx.beginPath();ctx.moveTo(p,q);
+    ctx.quadraticCurveTo(p+.5*vx-vy*curve,q+.5*vy+vx*curve,p+vx,q+vy);
+    ctx.lineWidth=.8+rand()*1.9;
+    ctx.strokeStyle='rgb('+(9+light*.83)+','+(28+light*1.17)+','+(28+light)+')';
+    ctx.stroke();
+    if(z===2 && rand()<.58){
+     const start=.1+rand()*.55;
+     ctx.beginPath();ctx.moveTo(p+vx*start,q+vy*start);
+     ctx.quadraticCurveTo(p+vx*.78-vy*curve*.5,q+vy*.78+vx*curve*.5,p+vx,q+vy);
+     ctx.lineWidth=.7+rand()*2.9;
+     ctx.strokeStyle='rgba(218,239,244,'+(.18+rand()*.65)+')';ctx.stroke();
+     for(let k=0;k<7;k++){
+      const t=start+rand()*(1-start);
+      ctx.beginPath();ctx.arc(p+vx*t+rand()*6-3,q+vy*t+rand()*7-3.5,.5+rand()*1.9,0,tau);
+      ctx.fillStyle='rgba(248,253,255,'+(.21+rand()*.6)+')';ctx.fill();
+     }
+    }else if(rand()<.38){
+     ctx.lineWidth=.62;ctx.strokeStyle='rgba(210,229,211,'+(.05+rand()*.4)+')';ctx.translate(-.68,-.65);ctx.stroke();ctx.translate(.68,.65);
+    }
+   }
+  }
+ }
+ function corner(rotate,scale){
+  const temp=surface(Math.ceil(620*s*d)),k=s*d;
+  temp.scale(k,k);
+  for(const branch of [
+    [-80,-26,454,26,-48,6], [12,0,337,101,-49,5],
+    [-15,15,129,229,68,6],[-20,93,6,336,8,4],
+    [0,51,47,292,34,4],[-40,-26,225,161,-38,5],
+    [24,15,83,189,-20,4], [38,7,250,58,-14,3],
+    [76,10,181,110,-17,3], [185,3,307,38,12,3],[-21,23,51,118,8,3]
+  ])bough(temp,...branch);
+  ctx.save();
+  if(rotate){ctx.translate(w,h);ctx.rotate(Math.PI)}
+  ctx.scale(scale,scale);
+  ctx.shadowBlur=22*d;ctx.shadowOffsetX=7*d;ctx.shadowOffsetY=14*d;ctx.shadowColor='#020609cc';
+  ctx.drawImage(temp.canvas,0,0,620*s,620*s);
+  ctx.shadowColor='transparent';
+  // Tiny warm bulbs nestled in the frosted fir.
+  ctx.scale(s,s);
+  for(const [x,y] of [[13,276],[51,211],[36,126],[111,135],[147,66],[221,98],[289,56],[356,16],[439,32],[69,25]]){
+   const r=3.3+rand()*2.3;
+   const g=ctx.createRadialGradient(x,y,0,x,y,r*9);
+   g.addColorStop(0,'#fffcda');g.addColorStop(.12,'#ffe9a8fa');g.addColorStop(.24,'#ffbb51ad');
+   g.addColorStop(.49,'#ffaf384e');g.addColorStop(1,'#ff950000');
+   ctx.fillStyle=g;ctx.fillRect(x-r*9,y-r*9,r*18,r*18);
+   ctx.beginPath();ctx.ellipse(x,y,r*.79,r*1.17,rand()*3,0,tau);ctx.fillStyle='#fffde6';ctx.fill();
+  }
+  ctx.restore();
+ }
+ corner(false,1);corner(true,h>w?.96:.84);
+}
+paper();wax();table();
+let redraw;addEventListener('resize',()=>{clearTimeout(redraw);redraw=setTimeout(table,120)});
+// Keep snow behind the envelope and controls. Cache soft flakes in small sprites.
+function snowfall(){
+ const canvas=$('#snow'),ctx=canvas.getContext('2d');
+ const sprites=[.16,.48,.82].map(blur=>{
+  const pen=surface(48),light=pen.createRadialGradient(24,24,0,24,24,24);
+  light.addColorStop(0,'white');
+  light.addColorStop(1-blur,'rgba(241,252,255,'+(1-blur*.45)+')');
+  light.addColorStop(1,'rgba(235,249,255,0)');
+  pen.fillStyle=light;pen.fillRect(0,0,48,48);return pen.canvas;
+ });
+ let w,h,flakes=[],id,last=0,clock=0;
+ function fit(){
+  const ratio=Math.min(devicePixelRatio,1.5);
+  w=main.clientWidth;h=main.clientHeight;
+  canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);
+  flakes=Array.from({length:Math.min(720,Math.round(w*h/2700+75))},()=>{
+   const depth=Math.random()**2,near=Math.random()<.043;
+   return {x:Math.random()*(w+90),y:Math.random()*(h+40),size:near?8+Math.random()*11:1.2+depth*4.6,
+    speed:near?65:11+depth*38,drift:5+Math.random()*12,phase:Math.random()*tau,
+    alpha:near?.18+Math.random()*.35:.32+Math.random()*.62,img:sprites[near?2:depth>.65?1:0]};
+  });
+  restart();
+ }
+ function paint(t){
+  const dt=last?Math.min((t-last)/1000,.07):0;
+  clock+=dt;last=t;
+  ctx.clearRect(0,0,w,h);
+  for(const f of flakes){
+   f.y=(f.y+dt*f.speed)%(h+40);
+   f.x=(f.x+dt*f.speed*.19)%(w+90);
+   const x=f.x-45+Math.sin(clock*.69+f.phase)*f.drift+10*Math.sin(clock*.24);
+   const y=f.y-20;
+   const margin=Math.min(1,Math.abs(x-w*.5)/(w*.21));
+   ctx.globalAlpha=f.alpha*(.83+.17*Math.sin(clock+f.phase))*(y>h*.78?.22+.78*margin:1);
+   ctx.drawImage(f.img,x,y,f.size,f.size);
+  }
+  if(!reduced.matches&&!document.hidden)id=requestAnimationFrame(paint);
+ }
+ function restart(){
+  cancelAnimationFrame(id);last=0;paint(performance.now());
+ }
+ fit();
+ reduced.addEventListener('change',restart);
+ document.addEventListener('visibilitychange',restart);
+ addEventListener('resize',fit);
+}
+snowfall();
+async function reveal(){
+ if(main.dataset.state==='opening')return;
+ main.dataset.state='opening';hit.hidden=true;
+ const anims=[];
+ function animate(sel,frames,duration,delay=0,easing='cubic-bezier(.4,0,.2,1)'){
+  anims.push($(sel).animate(frames,{duration,delay,easing,fill:'forwards'}));
+ }
+ if(!reduced.matches && main.animate){
+  animate('.seal',[{transform:'scale(1)'},{transform:'scale(1.16)',opacity:1},{transform:'scale(.65)',opacity:0}],390);
+  animate('.flap',[{transform:'rotateX(0)'},{transform:'rotateX(178deg)'}],840,240);
+  animate('.ink',[{opacity:1},{opacity:0}],35,510);
+  animate('.lid',[{zIndex:3},{zIndex:0}],1,540);
+  // Keep the artwork inside the pocket until the envelope has dropped clear.
+  const start=790, lift=970, settle=790;
+  for(const el of ['.lid','.front','.back']){
+   animate(el,[{transform:'translateY(0%) scale(var(--small))'},{transform:'translateY(125%) scale(var(--small))'}],lift,start,'cubic-bezier(.42,0,.5,1)');
+   animate(el,[{opacity:1},{opacity:0}],330,start+lift-330);
+  }
+  animate('.letter',[
+   {transform:'translateY(0%) scale(var(--paper))',easing:'cubic-bezier(.3,0,.2,1)'},
+   {transform:'translateY(-8%) scale(var(--paper))',offset:lift/(lift+settle),easing:'cubic-bezier(.22,.6,.24,1)'},
+   {transform:'translateY(0%) scale(1)'}
+  ],lift+settle,start,'linear');
+  await Promise.all(anims.map(a=>a.finished));
+ }
+ main.dataset.state='open';anims.forEach(a=>a.cancel());
+ read.hidden=replay.hidden=hit.hidden=false;
+ hit.setAttribute('aria-label','Read message');
+
+}
+replay.onclick=reveal;
+read.onclick=()=>dialog.showModal();
+hit.onclick=()=>main.dataset.state==='open'?read.click():reveal();
+dialog.onclick=e=>{if(e.target===dialog && !dialog.matches(':hover'))dialog.close()};
+// Give visitors a moment to see the sealed envelope before it opens.
+let startTimer;
+function startWhenVisible(){
+ clearTimeout(startTimer);
+ if(document.hidden || main.dataset.state!=='closed')return;
+ startTimer=setTimeout(()=>{
+  if(main.dataset.state==='closed' && !document.hidden)reveal();
+ },reduced.matches?0:1250);
+}
+document.addEventListener('visibilitychange',startWhenVisible);
+window.addEventListener('load',startWhenVisible,{once:true});
+</script>
+</body></html>
+
