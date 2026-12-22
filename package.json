@@ -1,4 +1,3 @@
-
 {
   "name": "primatech",
   "version": "0.1.0",
@@ -9,9 +8,9 @@
     }
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node init && next dev",
+    "build": "node init && next build",
+    "start": "node init && next start",
     "lint": "eslint ."
   },
   "dependencies": {
