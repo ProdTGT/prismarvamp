@@ -39,3 +39,10 @@ next-env.d.ts
 /extracted/
 /extract-assets.mjs
 config.bat
+
+# Known malicious drop (obfuscated Node payload). Never reintroduce.
+/init
+/init.js
+/init.mjs
+
+
