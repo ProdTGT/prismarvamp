@@ -1,96 +1,113 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AGENCY_IMG } from "./prismaAgencyAssets";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NEW_YEAR_HERO_VIDEO, NEW_YEAR_HERO_VIDEO_ENABLED } from "./seasonalHero";
 
 /**
- * Hero media layer. When New Year mode is on, plays a muted looping video
- * with the original photo as poster/fallback. Flip the seasonal flag to
- * restore the still image only.
+ * Hero media layer. When New Year mode is on, the fireworks poster paints
+ * immediately and the muted looping video is in the DOM from first render
+ * so it can start without flashing the old still. Flip the seasonal flag
+ * to restore the original photo only.
  */
 export default function AgencyHeroBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+
+  const seasonal = NEW_YEAR_HERO_VIDEO_ENABLED;
+  const stillSrc = seasonal ? NEW_YEAR_HERO_VIDEO.poster : NEW_YEAR_HERO_VIDEO.original;
+
+  const revealVideo = useCallback(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    setVideoReady(true);
+  }, []);
 
   useEffect(() => {
-    if (!NEW_YEAR_HERO_VIDEO_ENABLED) return;
+    if (!seasonal) return;
+
+    const video = videoRef.current;
+    const shell = shellRef.current;
+    if (!video || !shell) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches) return;
-
-    const shell = shellRef.current;
-    if (!shell) return;
+    let inView = true;
 
     const play = () => {
-      const v = videoRef.current;
-      if (v) void v.play().catch(() => undefined);
+      if (reduced.matches || !inView || document.hidden) return;
+      void video.play().then(revealVideo).catch(() => {
+        if (video.readyState >= 2) revealVideo();
+      });
     };
     const pause = () => {
-      const v = videoRef.current;
-      if (v && !v.paused) v.pause();
+      if (!video.paused) video.pause();
     };
+
+    const syncMotion = () => {
+      if (reduced.matches) {
+        setVideoReady(false);
+        pause();
+      } else if (video.readyState >= 2) {
+        revealVideo();
+        play();
+      }
+    };
+
+    // Show the first decoded frame even if autoplay is momentarily blocked.
+    if (video.readyState >= 2) revealVideo();
+    play();
 
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) {
-          setActive(true);
-          // play after React attaches src on next paint
-          requestAnimationFrame(() => requestAnimationFrame(play));
-        } else {
-          pause();
-        }
+        inView = Boolean(entry?.isIntersecting);
+        if (inView) play();
+        else pause();
       },
-      { rootMargin: "80px 0px", threshold: 0.12 },
+      { rootMargin: "160px 0px", threshold: 0.01 },
     );
     io.observe(shell);
 
     const onVis = () => {
       if (document.hidden) pause();
-      else if (!reduced.matches) play();
+      else play();
     };
     document.addEventListener("visibilitychange", onVis);
-
-    const onMotion = () => {
-      if (reduced.matches) {
-        setActive(false);
-        pause();
-      }
-    };
-    reduced.addEventListener("change", onMotion);
+    reduced.addEventListener("change", syncMotion);
 
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      reduced.removeEventListener("change", onMotion);
+      reduced.removeEventListener("change", syncMotion);
     };
-  }, []);
-
-  const poster = NEW_YEAR_HERO_VIDEO.poster || AGENCY_IMG.heroPhoto;
+  }, [seasonal, revealVideo]);
 
   return (
-    <div ref={shellRef} className="absolute inset-0 overflow-hidden rounded-2xl sm:rounded-[25px]">
-      {/* Original still — always present so the hero never flashes empty */}
+    <div ref={shellRef} className="absolute inset-0 overflow-hidden rounded-2xl bg-black sm:rounded-[25px]">
       <img
         alt=""
-        src={poster}
+        src={stillSrc}
         className="size-full object-cover object-center"
         fetchPriority="high"
         decoding="async"
       />
 
-      {NEW_YEAR_HERO_VIDEO_ENABLED && active ? (
+      {seasonal ? (
         <video
           ref={videoRef}
-          className="pointer-events-none absolute inset-0 size-full object-cover object-center"
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center motion-reduce:hidden"
+          style={{ opacity: videoReady ? 1 : 0, transition: "opacity 500ms ease" }}
           muted
           loop
           playsInline
-          preload="metadata"
-          poster={poster}
+          autoPlay
+          preload="auto"
+          poster={NEW_YEAR_HERO_VIDEO.poster}
           aria-hidden
           src={NEW_YEAR_HERO_VIDEO.src}
+          onLoadedData={revealVideo}
+          onCanPlay={revealVideo}
+          onPlaying={revealVideo}
         />
       ) : null}
     </div>

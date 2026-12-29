@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PrismaAgencyLanding from "@/components/prisma-agency/PrismaAgencyLanding";
+import { NEW_YEAR_HERO_VIDEO, NEW_YEAR_HERO_VIDEO_ENABLED } from "@/components/prisma-agency/seasonalHero";
 
 export const metadata: Metadata = {
   title: "PrismaTech Inc. | Merchant Services & Payment Processing",
@@ -19,6 +20,9 @@ export default function Page() {
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={fonts} />
       <link rel="stylesheet" href={fontshare} />
+      {NEW_YEAR_HERO_VIDEO_ENABLED ? (
+        <link rel="preload" as="image" href={NEW_YEAR_HERO_VIDEO.poster} fetchPriority="high" />
+      ) : null}
       <PrismaAgencyLanding />
     </div>
   );
