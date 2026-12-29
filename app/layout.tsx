@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./prisma-home.css";
-import ChristmasCorner from "@/components/ChristmasCorner";
-import ChristmasModal from "@/components/ChristmasModal";
 
 export const metadata: Metadata = {
   title: "PrismaTech Inc.",
@@ -26,11 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>
-        {children}
-        <ChristmasCorner />
-        <ChristmasModal />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

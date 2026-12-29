@@ -5,6 +5,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/common/TurnstileWidget";
+import AgencyHeroBackground from "./AgencyHeroBackground";
 import { AGENCY_IMG } from "./prismaAgencyAssets";
 import { submitPrismatechLead } from "./submitPrismatechLead";
 
@@ -145,6 +146,8 @@ const WHAT_WE_DO_BEST_LABELS = [
 
 const PRISMATECH_PHONE_DISPLAY = "+1 707 439 8264";
 const PRISMATECH_PHONE_TEL = "+17074398264";
+// Match the header's Tailwind `lg` breakpoint.
+const DESKTOP_NAV_QUERY = "(min-width: 64rem)";
 
 export default function PrismaAgencyLanding() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -239,33 +242,26 @@ export default function PrismaAgencyLanding() {
   }, []);
 
   useEffect(() => {
-    if (leadModalOpen) setMobileNavOpen(false);
-  }, [leadModalOpen]);
-
-  useEffect(() => {
-    if (!leadModalOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismissLeadPopup();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [leadModalOpen, dismissLeadPopup]);
-
-  useEffect(() => {
     const open = () => openLeadPopup();
     window.addEventListener("open-prismatech-lead", open);
     return () => window.removeEventListener("open-prismatech-lead", open);
   }, [openLeadPopup]);
 
   useEffect(() => {
-    if (!mobileNavOpen) return;
+    const desktop = window.matchMedia(DESKTOP_NAV_QUERY);
+    const onLayoutChange = () => {
+      if (desktop.matches) closeMobileNav();
+    };
+    desktop.addEventListener("change", onLayoutChange);
+    return () => desktop.removeEventListener("change", onLayoutChange);
+  }, [closeMobileNav]);
+
+  useEffect(() => {
+    if (!leadModalOpen && !mobileNavOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileNavOpen(false);
+      if (e.key !== "Escape") return;
+      if (leadModalOpen) dismissLeadPopup();
+      else closeMobileNav();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -274,7 +270,7 @@ export default function PrismaAgencyLanding() {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [mobileNavOpen]);
+  }, [leadModalOpen, mobileNavOpen, dismissLeadPopup, closeMobileNav]);
 
   /** Same-page #hash links — smooth scroll (CSS alone is flaky with doc overflow-x hidden). */
   useEffect(() => {
@@ -375,27 +371,27 @@ export default function PrismaAgencyLanding() {
 
       <div className="relative z-10 mx-auto max-w-[1920px] px-3 pt-3 pb-[max(3rem,env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-16 sm:pt-5 lg:px-8">
         {/* Nav — sticky must sit outside any overflow-x-hidden ancestor (see main wrapper) */}
-        <header className="sticky top-[max(0.5rem,env(safe-area-inset-top,0px))] z-[140] mx-auto flex max-w-[1860px] items-center justify-between gap-2 rounded-2xl border border-[#1f1f1f] bg-[#0a0a0f]/95 px-2.5 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-md sm:gap-3 sm:rounded-[25px] sm:px-8 sm:py-4">
-          <a href="#top" className="flex min-w-0 shrink items-center gap-2.5 sm:gap-3.5" onClick={closeMobileNav}>
-            <img alt="" src={AGENCY_IMG.logoMark} className="h-9 w-auto shrink-0 object-contain sm:h-[52px]" />
+        <header className="sticky top-[max(0.5rem,env(safe-area-inset-top,0px))] z-[140] mx-auto flex max-w-[1860px] items-center justify-between gap-2 rounded-2xl border border-[#1f1f1f] bg-[#0a0a0f]/95 px-2 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-md min-[320px]:px-2.5 sm:gap-3 sm:rounded-[25px] sm:px-5 sm:py-3 xl:gap-4 xl:px-8 xl:py-4">
+          <a href="#top" aria-label="PrismaTech Inc. home" className="flex min-w-0 items-center gap-2 min-[320px]:gap-2.5 sm:gap-3.5 lg:shrink-0" onClick={closeMobileNav}>
+            <img alt="" src={AGENCY_IMG.logoMark} className="h-8 w-auto shrink-0 object-contain min-[320px]:h-9 sm:h-11 xl:h-[52px]" />
             <div className="min-w-0 leading-none">
               <div className="hidden flex-col sm:flex">
                 <img
                   alt="PrismaTech"
                   src={AGENCY_IMG.logoWordmarkMask}
-                  className="h-6 max-w-[220px] object-contain object-left brightness-0 invert sm:h-7 sm:max-w-[260px]"
+                  className="h-6 w-auto max-w-32 object-contain object-left brightness-0 invert xl:h-7 xl:max-w-44 2xl:max-w-[260px]"
                 />
                 <span className="mt-0.5 text-center text-[10px] font-semibold uppercase tracking-[0.35em] text-[#a8a8a8] sm:text-[11px]">
                   INC
                 </span>
               </div>
               <div className="flex flex-col sm:hidden">
-                <span className="text-[15px] font-extrabold uppercase tracking-wide text-white">PRISMATECH</span>
+                <span className="truncate text-xs font-extrabold uppercase text-white min-[320px]:text-[15px] min-[320px]:tracking-wide">PRISMATECH</span>
                 <span className="text-center text-[9px] font-semibold uppercase tracking-[0.3em] text-[#a8a8a8]">INC</span>
               </div>
             </div>
           </a>
-          <nav className="hidden items-center gap-6 text-[15px] font-medium md:flex lg:gap-10 lg:text-[18px]">
+          <nav aria-label="Main" className="hidden shrink-0 items-center gap-3 text-[15px] font-medium whitespace-nowrap lg:flex xl:gap-6 xl:text-[18px] 2xl:gap-10">
             <a href="#top" className="font-bold" style={{ color: accent }}>
               Home
             </a>
@@ -421,7 +417,7 @@ export default function PrismaAgencyLanding() {
             <button
               type="button"
               onClick={openLeadPopup}
-              className={`rounded-full border border-white/15 bg-transparent px-5 py-2.5 text-[15px] font-semibold leading-none tracking-wide text-white transition hover:border-[rgba(188,19,254,0.45)] hover:bg-white/[0.06] hover:text-white lg:px-6 lg:py-3 lg:text-[17px] lg:tracking-[0.06em] ${font}`}
+              className={`rounded-full border border-white/15 bg-transparent px-4 py-2.5 text-[15px] font-semibold leading-none whitespace-nowrap tracking-wide text-white transition hover:border-[rgba(188,19,254,0.45)] hover:bg-white/[0.06] hover:text-white xl:px-5 xl:py-3 xl:text-[17px] xl:tracking-[0.06em] 2xl:px-6 ${font}`}
               style={{ backgroundColor: "transparent", color: "#ffffff", boxShadow: `0 0 20px ${accentShadow}` }}
             >
               Free Consultation
@@ -430,22 +426,23 @@ export default function PrismaAgencyLanding() {
           <div className="flex shrink-0 items-center gap-2">
             <a
               href={`tel:${PRISMATECH_PHONE_TEL}`}
-              className="flex shrink-0 items-center gap-2 rounded-[100px] bg-black py-1.5 pr-3 pl-1.5 sm:pr-5 sm:pl-2"
+              aria-label={`Call ${PRISMATECH_PHONE_DISPLAY}`}
+              className="flex shrink-0 items-center gap-2 rounded-[100px] bg-black p-1 sm:py-1.5 sm:pr-4 sm:pl-1.5 xl:pr-5 xl:pl-2"
               style={{ boxShadow: `-3px -3px 12px ${accentShadow}` }}
             >
               <span
-                className="flex size-11 shrink-0 items-center justify-center rounded-full sm:size-[59px]"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full sm:size-11 xl:size-[59px]"
                 style={{ backgroundColor: accent }}
               >
                 <svg className="size-5 text-[#d1d1d1]" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
                 </svg>
               </span>
-              <span className="hidden text-[17px] font-bold text-white sm:inline">{PRISMATECH_PHONE_DISPLAY}</span>
+              <span className="hidden text-[15px] font-bold whitespace-nowrap text-white sm:inline xl:text-[17px]">{PRISMATECH_PHONE_DISPLAY}</span>
             </a>
             <button
               type="button"
-              className="relative flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black/50 text-white shadow-inner transition hover:border-[rgba(188,19,254,0.45)] hover:bg-white/[0.06] md:hidden"
+              className="relative flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black/50 text-white shadow-inner transition hover:border-[rgba(188,19,254,0.45)] hover:bg-white/[0.06] lg:hidden"
               aria-expanded={mobileNavOpen}
               aria-controls="prisma-mobile-nav"
               onClick={() => setMobileNavOpen((o) => !o)}
@@ -466,9 +463,9 @@ export default function PrismaAgencyLanding() {
           </div>
         </header>
 
-        {/* Mobile nav — slide-over drawer (md+ uses inline nav) */}
+        {/* Compact nav — slide-over drawer on phones and tablets */}
         <div
-          className={`md:hidden fixed inset-0 z-[160] ${mobileNavOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+          className={`fixed inset-0 z-[160] lg:hidden ${mobileNavOpen ? "pointer-events-auto" : "pointer-events-none"}`}
           inert={!mobileNavOpen ? true : undefined}
         >
           <div
@@ -478,7 +475,7 @@ export default function PrismaAgencyLanding() {
           />
           <aside
             id="prisma-mobile-nav"
-            className={`absolute top-0 right-0 z-[1] flex h-[100dvh] w-[min(20rem,calc(100vw-2.5rem))] max-w-[20rem] flex-col border-l shadow-[-20px_0_48px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 ${mobileNavOpen ? "translate-x-0" : "translate-x-full"}`}
+            className={`absolute top-0 right-0 z-[1] flex h-[100dvh] w-full max-w-[20rem] flex-col overflow-y-auto overscroll-contain border-l shadow-[-20px_0_48px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 ${mobileNavOpen ? "translate-x-0" : "translate-x-full"}`}
             style={{
               paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))",
               paddingBottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
@@ -493,7 +490,7 @@ export default function PrismaAgencyLanding() {
               }}
               aria-hidden
             />
-            <div className="relative flex flex-1 flex-col px-5">
+            <div className="relative flex shrink-0 flex-col px-5">
               <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <img alt="" src={AGENCY_IMG.logoMark} className="h-8 w-auto shrink-0 object-contain" />
@@ -584,10 +581,10 @@ export default function PrismaAgencyLanding() {
           {/* Hero — section uses overflow-x-clip; main stays visible so nested horizontal strips can scroll */}
           <section className="relative overflow-x-clip overflow-y-visible rounded-2xl border border-[#1f1f1f] sm:rounded-[25px]">
             <div className="absolute inset-0 overflow-hidden rounded-2xl sm:rounded-[25px]">
-              <img alt="" src={AGENCY_IMG.heroPhoto} className="size-full object-cover object-center" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/20" />
+              <AgencyHeroBackground />
+              <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/80 via-black/35 to-black/20" />
               <div
-                className="pointer-events-none absolute inset-0 opacity-30 mix-blend-screen"
+                className="pointer-events-none absolute inset-0 z-[1] opacity-30 mix-blend-screen"
                 style={{
                   background: `radial-gradient(ellipse 80% 50% at 70% 60%, ${accent} 0%, transparent 55%)`,
                 }}
